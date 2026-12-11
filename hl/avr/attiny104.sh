@@ -12,6 +12,7 @@ hl_qry ()
   case "$1" in
     get-extra-flags) hl_report_recurse -DATTINY104 ;;
     get-asmflags) hl_report_recurse -mmcu=avrtiny ;;
+    get-ldflags) hl_report_recurse -mavrtiny ;;
     get-cflags) hl_report_recurse -mmcu=avrtiny -mshort-calls ;;
     get-flash-base) hl_report 0x00004000 ;;
     get-flash-size) hl_report 0x00001000 ;;

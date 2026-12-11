@@ -202,7 +202,8 @@ EOF
 
 if [ "$1" == "link" ]; then
   HL_CROSS_COMPILE=`hl_query_top get-cross-compile`
-  HL_TARGET_FLAGS=`hl_query_top get-asmflags`
+  HL_ASMFLAGS=`hl_query_top get-asmflags`
+  HL_LDFLAGS=`hl_query_top get-ldflags`
 
   # Probe for required software components
   for e in cat grep mktemp rm wc which ${HL_CROSS_COMPILE}gcc \
@@ -215,7 +216,7 @@ if [ "$1" == "link" ]; then
   done
 
   # Check that HL_CROSS_COMPILE actually points to a c compiler for AVR
-  ${HL_CROSS_COMPILE}gcc ${HL_TARGET_FLAGS} \
+  ${HL_CROSS_COMPILE}gcc ${HL_ASMFLAGS} \
 		     -c /dev/null -o /dev/null 2>/dev/null
   if [ $? -ne 0 ]; then
     echo "Failed to detect AVR support in HL_CROSS_COMPILE, exiting" >&2
@@ -277,14 +278,16 @@ if [ "$1" == "link" ]; then
   fi
 
   emit_asm | ${HL_CROSS_COMPILE}gcc -E - > "${t0}"
-  cat "${t0}" | ${HL_CROSS_COMPILE}gcc ${HL_TARGET_FLAGS} \
+  cat "${t0}" | ${HL_CROSS_COMPILE}gcc ${HL_ASMFLAGS} \
                                  -x assembler -c - -o "${t1}"
 
   # add freestanding str code (memset, memcpy, memcmp)
   hl_query_top get-str-code | uudecode -o "${t4}"
 
   shift
-  ${HL_CROSS_COMPILE}ld "-T${t2}" "-Map=${t3}" "${t1}" $@ "${t4}" -o "${t0}"
+  ${HL_CROSS_COMPILE}ld ${HL_LDFLAGS} \
+                     "-T${t2}" "-Map=${t3}" "${t1}" $@ "${t4}" -o "${t0}"
+
   if [ "${FLASH_BASE}" == 0x00004000 ]; then
     ${HL_CROSS_COMPILE}objcopy --change-section-address=.text=0 \
                                "${t0}" -O ihex "${t1}"
