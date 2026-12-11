@@ -5,6 +5,7 @@ The repository contains some degree of support for the following MCU/SoC (CPU co
 - GigaDevice gd32vf103 (Nuclei Bumblebee) [RISC-V RV32IMAC]
 - Microchip atmega328p (AVR AVRe+)
 - Microchip atmega4809 (AVR AVRxt)
+- Microchip attiny104 (AVR AVRrc)
 - Nordic nRF52840 (ARM Cortex-M4)
 - Raspberry Pi RP2040 (ARM Cortex-M0+)
 - Renesas RZ/A2M r7s9210 (ARM Cortex-A9)
