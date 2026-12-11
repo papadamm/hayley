@@ -39,19 +39,27 @@ local_setup_data:
   .word __StackTop
 
 _start:
+#ifdef ATTINY104 /* ATTINY104 has 32 bytes of memory, use 8-bit counters */
+#define LPM ld
+#define DEC(r) dec r /* 8-bit counter used instead of sbiw */
+#else
+#define LPM lpm
+#define DEC(r) sbiw r, 1
+#define ZERO_REG r1
   /* r1 is fixed zero */
   eor r1, r1
+#endif
 
   /* copy .data from __etext to __data_start__ */
   clr r31 /* clear Z high byte */
   ldi r30, 0x02 /* (local_setup_data) Z low byte */
 
-  lpm r24, Z+ /* __data_end__ (low) */
-  lpm r25, Z+ /* __data_end__ + 1 (high) */
-  lpm r26, Z+ /* __data_start__ (low X) */
-  lpm r27, Z+ /* __data_start__ + 1 (high X) */ 
-  lpm r28, Z+ /* __etext (low Y) */
-  lpm r29, Z+ /* __etext + 1 (high Y) */
+  LPM r24, Z+ /* __data_end__ (low) */
+  LPM r25, Z+ /* __data_end__ + 1 (high) */
+  LPM r26, Z+ /* __data_start__ (low X) */
+  LPM r27, Z+ /* __data_start__ + 1 (high X) */ 
+  LPM r28, Z+ /* __etext (low Y) */
+  LPM r29, Z+ /* __etext + 1 (high Y) */
 
   mov r20, r30 /* save Z for use later when clearing bss */
   mov r21, r31
@@ -64,9 +72,9 @@ _start:
   breq data_finished
 
 data_next:
-  lpm r0, Z+
-  st X+, r0
-  sbiw r24, 1
+  LPM r23, Z+
+  st X+, r23
+  DEC(r24)
   brne data_next
 
 data_finished:
@@ -75,26 +83,31 @@ data_finished:
   mov r31, r21
 
   /* clear bss, from __bss_start__ to __bss_end__ */
-  lpm r24, Z+ /* __bss_end__ (low) */
-  lpm r25, Z+ /* __bss_end__ + 1 (high) */
-  lpm r26, Z+ /* __bss_start__ (low X) */
-  lpm r27, Z+ /* __bss_start__ + 1 (high X) */ 
+  LPM r24, Z+ /* __bss_end__ (low) */
+  LPM r25, Z+ /* __bss_end__ + 1 (high) */
+  LPM r26, Z+ /* __bss_start__ (low X) */
+  LPM r27, Z+ /* __bss_start__ + 1 (high X) */ 
 
   sub r24, r26
   sbc r25, r27
   breq bss_finished
 
 bss_next:
-  st X+, r1
-  sbiw r24, 1
+  st X+, ZERO_REG
+  DEC(r24)
   brne bss_next
 
 bss_finished:
 
   /* deal with stack */
-  lpm r24, Z+ /* __StackTop (low) */
-  lpm r25, Z+ /* __StackTop + 1 (high) */
+  LPM r24, Z+ /* __StackTop (low) */
+  LPM r25, Z+ /* __StackTop + 1 (high) */
+#ifdef ATTINY104
+  DEC(r24)
+  DEC(r24)
+#else
   sbiw r24, 0x02 /* 16-bit PC assumed, 22-bit PC not supported */
+#endif
   out 0x3d, r24 /* SPL (low) */
   out 0x3e, r25 /* SPH (high) */
   rcall main
@@ -204,6 +217,7 @@ if [ "$1" == "link" ]; then
   HL_CROSS_COMPILE=`hl_query_top get-cross-compile`
   HL_ASMFLAGS=`hl_query_top get-asmflags`
   HL_LDFLAGS=`hl_query_top get-ldflags`
+  HL_EXTRA_FLAGS=`hl_query_top get-extra-flags`
 
   # Probe for required software components
   for e in cat grep mktemp rm wc which ${HL_CROSS_COMPILE}gcc \
@@ -277,7 +291,7 @@ if [ "$1" == "link" ]; then
                           $MEMORY_BASE $MEMORY_SIZE > "${t2}"
   fi
 
-  emit_asm | ${HL_CROSS_COMPILE}gcc -E - > "${t0}"
+  emit_asm | ${HL_CROSS_COMPILE}gcc -E ${HL_EXTRA_FLAGS} - > "${t0}"
   cat "${t0}" | ${HL_CROSS_COMPILE}gcc ${HL_ASMFLAGS} \
                                  -x assembler -c - -o "${t1}"
 
