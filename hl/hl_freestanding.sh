@@ -43,7 +43,7 @@ void *memset(void *b, int c, int len)
 
 __attribute__((weak)) \
 __attribute__((optimize("no-tree-loop-distribute-patterns"))) \
-void *memcpy(void *dst, void *src, int n)
+void *memcpy(void *dst, const void *src, int n)
 {
   uint8_t *dst8 = dst;
   uint8_t *src8 = src;
@@ -58,10 +58,10 @@ void *memcpy(void *dst, void *src, int n)
 
 __attribute__((weak)) \
 __attribute__((optimize("no-tree-loop-distribute-patterns"))) \
-int memcmp(void *dst, void *src, int n)
+int memcmp(const void *s1, const void *s2, int n)
 {
-  uint8_t *dst8 = dst;
-  uint8_t *src8 = src;
+  uint8_t *dst8 = s1;
+  uint8_t *src8 = s2;
   int k;
 
   for (k = 0; k < n; k++) {
