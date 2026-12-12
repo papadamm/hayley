@@ -15,7 +15,6 @@ Hardware support for various components that may be reused across boards:
 - Audio capture, Camera capture
 
 Software components / add-ons / example code:
-- RTT logging
 - na4 example integration (maybe with inline asm for BigInt)
 - MCUBoot
 - FreeRTOS
