@@ -7,10 +7,12 @@ __hl_fy() { __hl_fx "$1" `dirname "$0"`; }
 __hl_fz() { __hl_fy "${HL_TOPDIR}/hl_root.sh"; }
 source `__hl_fz`
 
+__hl_header=`__hl_fy "hl_freestanding.h"`
+
 hl_qry ()
 {
   case "$1" in
-    get-cflags) hl_report_recurse -ffreestanding -O0 ;;
+    get-cflags) hl_report_recurse -ffreestanding -O0 -include $__hl_header ;;
     get-ldflags) hl_report_recurse -nostdlib --gc-sections ;;
   esac
 }
