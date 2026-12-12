@@ -115,7 +115,11 @@ EOF
 
 # link command requires special handling
 
-if [ "$1" == "link" ]; then
+handle_link_command ()
+{
+  OBJOUT=$1
+  MAPOUT=$2
+  shift; shift
   HL_CROSS_COMPILE=`hl_query_top get-cross-compile`
   HL_TARGET_FLAGS=`hl_query_top get-asmflags`
 
@@ -171,12 +175,33 @@ if [ "$1" == "link" ]; then
   # add freestanding str code (memset, memcpy, memcmp)
   hl_query_top get-str-code | uudecode -o "${t3}"
 
-  shift
-  ${HL_CROSS_COMPILE}ld "-T${t2}" "${t1}" $@ "${t3}" -o "${t0}"
+  if [ "${MAPOUT}" != /dev/null ]; then
+    ${HL_CROSS_COMPILE}ld "-T${t2}" "${t1}" -Map=${MAPOUT} $@ "${t3}" -o "${t0}"
+  else
+    ${HL_CROSS_COMPILE}ld "-T${t2}" "${t1}" $@ "${t3}" -o "${t0}"
+  fi
+
+  if [ "${OBJOUT}" != /dev/null ]; then
+    cp "${t0}" "${OBJOUT}"
+  fi
+
   ${HL_CROSS_COMPILE}objcopy "${t0}" -O ihex "${t1}"
 
   cat "${t1}" # the contents come out on stdout
-  exit 0 # done with link command
+}
+
+if [ "$1" == "link" ]; then
+  shift
+  handle_link_command /dev/null /dev/null $@
+  exit 0
+fi
+
+if [ "$1" == "link-debug" ]; then
+  shift
+  handle_link_command debug.o debug.map $@
+  echo "Notice: debugging has been enabled with the link-debug command" >&2
+  echo "Notice: riscv-32bit.sh has generated the files debug.o and debug.map" >&2
+  exit 0
 fi
 
 hl_qry_default

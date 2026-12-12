@@ -229,8 +229,8 @@ fi
 if [ "$1" == "link-debug" ]; then
   shift
   handle_link_command debug.o debug.map $@
-  echo "Notice: build debugging has been enabled with the link-debug command." >&2
-  echo "Notice: asm-32bit.sh has generated files debug.o and debug.map." >&2
+  echo "Notice: debugging has been enabled with the link-debug command" >&2
+  echo "Notice: arm-32bit.sh has generated files debug.o and debug.map" >&2
   exit 0
 fi
 

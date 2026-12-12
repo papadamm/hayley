@@ -213,7 +213,11 @@ EOF
 
 # link command requires special handling
 
-if [ "$1" == "link" ]; then
+handle_link_command ()
+{
+  OBJOUT=$1
+  MAPOUT=$2
+  shift; shift
   HL_CROSS_COMPILE=`hl_query_top get-cross-compile`
   HL_ASMFLAGS=`hl_query_top get-asmflags`
   HL_LDFLAGS=`hl_query_top get-ldflags`
@@ -298,9 +302,16 @@ if [ "$1" == "link" ]; then
   # add freestanding str code (memset, memcpy, memcmp)
   hl_query_top get-str-code | uudecode -o "${t4}"
 
-  shift
   ${HL_CROSS_COMPILE}ld ${HL_LDFLAGS} \
                      "-T${t2}" "-Map=${t3}" "${t1}" $@ "${t4}" -o "${t0}"
+
+  if [ "${MAPOUT}" != /dev/null ]; then
+    cp "${t3}" "${MAPOUT}"
+  fi
+
+  if [ "${OBJOUT}" != /dev/null ]; then
+    cp "${t0}" "${OBJOUT}"
+  fi
 
   if [ "${FLASH_BASE}" == 0x00004000 ]; then
     ${HL_CROSS_COMPILE}objcopy --change-section-address=.text=0 \
@@ -313,7 +324,20 @@ if [ "$1" == "link" ]; then
   fi
 
   cat "${t1}" # the contents come out on stdout
-  exit 0 # done with link command
+}
+
+if [ "$1" == "link" ]; then
+  shift
+  handle_link_command /dev/null /dev/null $@
+  exit 0
+fi
+
+if [ "$1" == "link-debug" ]; then
+  shift
+  handle_link_command debug.o debug.map $@
+  echo "Notice: debugging has been enabled with the link-debug command" >&2
+  echo "Notice: avr.sh has generated the files debug.o and debug.map" >&2
+  exit 0
 fi
 
 hl_qry_default
