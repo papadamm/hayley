@@ -39,6 +39,7 @@ static inline char *strcpy(char *dst, const char *src)
   return dst;
 }
 
+int rtt_strlen(const char *str);
 #define strlen(x) rtt_strlen(x)
 
 #include "rtt-pristine/SEGGER_RTT.c"
