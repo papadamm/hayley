@@ -95,11 +95,10 @@ if [ "$1" == "get-str-code" ]; then
   set -e
 
   HL_CROSS_COMPILE=`hl_query_top get-cross-compile`
-  HL_TARGET_FLAGS=`hl_query_top get-cflags`
+  HL_CFLAGS=`hl_query_top get-cflags`
 
   # build the c code into the default object file
-  emit_c | ${HL_CROSS_COMPILE}gcc ${HL_TARGET_FLAGS} \
-			      -x c -c - -o "${t1}"
+  emit_c | ${HL_CROSS_COMPILE}gcc ${HL_CFLAGS} -x c -c - -o "${t1}"
 
   # output base64 encoded data on stdout
   cat "${t1}" | uuencode -m -
