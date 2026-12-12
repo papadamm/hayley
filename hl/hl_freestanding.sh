@@ -46,7 +46,7 @@ __attribute__((optimize("no-tree-loop-distribute-patterns"))) \
 void *memcpy(void *dst, const void *src, int n)
 {
   uint8_t *dst8 = dst;
-  uint8_t *src8 = src;
+  const uint8_t *src8 = src;
   int k;
 
   for (k = 0; k < n; k++) {
@@ -60,13 +60,13 @@ __attribute__((weak)) \
 __attribute__((optimize("no-tree-loop-distribute-patterns"))) \
 int memcmp(const void *s1, const void *s2, int n)
 {
-  uint8_t *dst8 = s1;
-  uint8_t *src8 = s2;
+  const uint8_t *s18 = s1;
+  const uint8_t *s28 = s2;
   int k;
 
   for (k = 0; k < n; k++) {
-    if (dst8[k] != src8[k]) {
-      return dst8[k] - src8[k];
+    if (s18[k] != s28[k]) {
+      return s18[k] - s28[k];
     }
   }
 
