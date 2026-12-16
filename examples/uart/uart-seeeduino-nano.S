@@ -19,7 +19,7 @@ uart_setup:
 
   /* Set frame format: 8data, 1stop bit */
   ldi r18, 0x06 /* (3<<UCSZn0) */
-  sts 0x00c2 ,r18 /* UCSRnC */
+  sts 0x00c2, r18 /* UCSRnC */
   ret
 
   .global uart_tx

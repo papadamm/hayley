@@ -1,4 +1,4 @@
-#ifdef ARDUINO_NANO_EVERY /* USART code for Arduino Nano Every */
+#ifdef ARDUINO_NANO_EVERY /* USART code for Arduino Nano Every (PB04, PB05) */
 #define USART_REG(n) (0x860 + (n)) /* USART3 */
 
   .global uart_setup
@@ -50,7 +50,6 @@ uart_rx:
   lds r18, USART_REG(0x04) /* STATUS */
   sbrc r18, 7 /* bit 7: RXCIF */
   lds r24, USART_REG(0x00) /* RXDATAL DATA[7:0] */
-
   ret
 
   .global uart_rx_available
@@ -63,6 +62,5 @@ uart_rx_available:
   lds r18, USART_REG(0x04) /* STATUS */
   sbrc r18, 7 /* bit 7: RXCIF */
   ori r24, 1
-
   ret
 #endif
