@@ -6,7 +6,8 @@ CFLAGS := $(shell $(HL) get-cflags) $(shell $(HL) get-extra-flags)
 ASMFLAGS := $(shell $(HL) get-asmflags) $(shell $(HL) get-extra-flags)
 LDFLAGS := $(shell $(HL) get-ldflags)
 OBJ := main.o uart-seeeduino-nano.o uart-ch32v003f4p6-r0-1v1.o \
-  uart-arduino-nano-every.o uart-attiny104-xnano.o
+  uart-arduino-nano-every.o uart-attiny104-xnano.o \
+  uart-pixhawk-6c-stm32h7.o
 
 %.o: %.S
 	$(CROSS_COMPILE)gcc $(ASMFLAGS) -c -x assembler-with-cpp $< -o $@
