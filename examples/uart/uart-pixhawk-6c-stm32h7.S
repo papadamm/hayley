@@ -51,13 +51,13 @@ uart_setup:
   ldr r2, =UART_REG(0x04) /* CR2 */
   str r0, [r2]
 
-  /* set FIFOEN and UE in CR1 */
-  ldr r0, =(1 << 29) | (1 << 0) /* FIFOEN=1, UE=1, M10=00, PCE=0 */
+  /* set UE in CR1 */
+  ldr r0, = (1 << 0) /* UE=1, M10=00, PCE=0 */
   ldr r2, =UART_REG(0x00) /* CR1 */
   str r0, [r2]
 
   /* enable transmitter and receiver by setting TE and RE in CR1 */
-  ldr r0, =(1 << 29) | (1 << 0) | (1 << 3) | (1 << 2) /* FIFOEN, UE, TE, RE */
+  ldr r0, =(1 << 0) | (1 << 3) | (1 << 2) /* UE, TE, RE */
   ldr r2, =UART_REG(0x00) /* CR1 */
   str r0, [r2]
   bx lr
@@ -65,13 +65,31 @@ uart_setup:
   .global uart_tx
   .type uart_tx, %function
 uart_tx:
+  /* poll TXE */
+uart_tx_poll_txe00:
   ldr r2, =UART_REG(0x1c) /* ISR */
   ldr r2, [r2]
-  lsrs r2, r2, 7 /* TXFNF */
-  beq uart_tx
+  ands r2, #(1 << 7) /* TXE */
+  beq uart_tx_poll_txe00
 
   ldr r2, =UART_REG(0x28) /* TDR */
   str r0, [r2]
+
+  /* poll TXE again */
+uart_tx_poll_txe10:
+  ldr r2, =UART_REG(0x1c) /* ISR */
+  ldr r2, [r2]
+  ands r2, #(1 << 7) /* TXE */
+  beq uart_tx_poll_txe10
+
+  /* poll TC after TXE */
+uart_tx_poll_tc1:
+  ldr r2, =UART_REG(0x1c) /* ISR */
+  ldr r2, [r2]
+  ands r2, #(1 << 6) /* TC */
+  beq uart_tx_poll_tc1
+
+  /* at this point the TX data has left the UART */
   bx lr
 
   .global uart_rx
@@ -79,7 +97,7 @@ uart_tx:
 uart_rx:
   ldr r2, =UART_REG(0x1c) /* ISR */
   ldr r2, [r2]
-  lsrs r2, r2, 5 /* RXFNE */
+  ands r2, #(1 << 5) /* RXNE */
   beq uart_rx
 
   ldr r2, =UART_REG(0x24) /* RDR */
@@ -91,7 +109,8 @@ uart_rx:
 uart_rx_available:
   ldr r2, =UART_REG(0x1c) /* ISR */
   ldr r2, [r2]
-  lsrs r0, r2, 5 /* RXFNE */
+  and r2, #(1 << 5) /* RXNE */
+  lsr r0, r2, 5
   bx lr
 
   .align 2
