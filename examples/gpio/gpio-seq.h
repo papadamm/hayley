@@ -1,6 +1,8 @@
 #ifndef __GPIO_SEQ_H__
 #define __GPIO_SEQ_H__
 
+// designed to be included with different parameters in various places
+// so these gpio_sequence... data structures should be kept internal
 #ifndef GPIO_SEQ_MAX_OPC
 #define GPIO_SEQ_MAX_OPC 8
 #endif

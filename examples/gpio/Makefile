@@ -5,7 +5,7 @@ CROSS_COMPILE := $(shell $(HL) get-cross-compile)
 CFLAGS := $(shell $(HL) get-cflags) $(shell $(HL) get-extra-flags)
 ASMFLAGS := $(shell $(HL) get-asmflags) $(shell $(HL) get-extra-flags)
 LDFLAGS := $(shell $(HL) get-ldflags)
-OBJ := main.o gpio-ch32v.o gpio-stm32h7.o gpio-stm32f1.o
+OBJ := main.o gpio-ch32v.o gpio-stm32h7.o gpio-stm32f1.o gpio-i2c.o
 
 %.o: %.S
 	$(CROSS_COMPILE)gcc $(ASMFLAGS) -c -x assembler-with-cpp $< -o $@

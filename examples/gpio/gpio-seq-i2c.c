@@ -1,6 +1,10 @@
 #include <stdint.h>
 #include "gpio.h"
 
+// gpio_sequence... data structures are customized with OPC=64 in this file
+#define GPIO_SEQ_MAX_OPC 64
+#include "gpio-seq.h"
+
 /* I2C sequencer */
 #define SEQ_SDA_L SEQ_CLEAR(0)
 #define SEQ_SDA_H SEQ_SET(0)
@@ -157,34 +161,4 @@ static void i2c_seq_stop(const gpio_port_pin_t scl, const gpio_port_pin_t sda)
                                  /* generate stop condition */
                                  SEQ_SCL_H, SEQ_BARRIER,
                                  SEQ_SDA_H, SEQ_BARRIER, ), 0, 0);
-}
-
-void i2c_write(const gpio_port_pin_t scl, const gpio_port_pin_t sda,
-	       uint8_t device_address, uint8_t *tx_buf, unsigned int tx_len)
-{
-  int k;
-
-  i2c_seq_start(scl, sda);
-  i2c_seq_out8(scl, sda, device_address);
-
-  for (k = 0; k < tx_len; k++) {
-    i2c_seq_out8(scl, sda, tx_buf[k]);
-  }
-
-  i2c_seq_stop(scl, sda);
-}
-
-void i2c_read(const gpio_port_pin_t scl, const gpio_port_pin_t sda,
-	      uint8_t device_address, uint8_t *rx_buf, unsigned int rx_len)
-{
-  int k;
-
-  i2c_seq_start(scl, sda);
-  i2c_seq_out8(scl, sda, device_address);
-
-  for (k = 0; k < rx_len; k++) {
-    i2c_seq_in8(scl, sda, &rx_buf[k], 1);
-  }
-
-  i2c_seq_stop(scl, sda);
 }
