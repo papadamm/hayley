@@ -50,7 +50,7 @@ int __gpio_i2c_rd_flags(const gpio_port_pin_t scl, const gpio_port_pin_t sda,
 
   if (!skip) {
     for (k = 0; k < rx_len; k++) {
-      i2c_seq_in8(scl, sda, &rx_buf[k], 1);
+      i2c_seq_in8(scl, sda, &rx_buf[k], k == (rx_len - 1) ? 0 : 1);
     }
   }
 
