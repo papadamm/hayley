@@ -63,15 +63,6 @@ void led_off_seq(void)
 	       GPIO_SEQ_OPCODES( SEQ_CLEAR(0) ), 0, 0);
 }
 
-void led_flash(void)
-{
-  gpio_seq_run(GPIO_SEQ_PINS( LED_GPIO_PIN ),
-               GPIO_SEQ_OPCODES( SEQ_CLEAR(0), SEQ_SET(0),
-                                 SEQ_CLEAR(0), SEQ_SET(0),
-                                 SEQ_CLEAR(0), SEQ_SET(0),
-                                 SEQ_CLEAR(0), SEQ_SET(0) ), 0, 0);
-}
-
 static void silly_delay(uint32_t value)
 {
   uint32_t i;
@@ -115,8 +106,6 @@ int main(void)
     led_on_seq();
     silly_delay(0x100000);
     led_off_seq();
-    silly_delay(0x100000);
-    led_flash();
     silly_delay(0x100000);
   }
 
