@@ -1,8 +1,9 @@
 #ifndef __GPIO_SEQ_H__
 #define __GPIO_SEQ_H__
 
-// system wide compile time limitations for the sequencer
+#ifndef GPIO_SEQ_MAX_OPC
 #define GPIO_SEQ_MAX_OPC 8
+#endif
 #define GPIO_SEQ_MAX_PINS 4
 #define GPIO_SEQ_MAX_DATA_IN 8
 #define GPIO_SEQ_MAX_DATA_OUT 8
