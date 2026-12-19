@@ -97,9 +97,6 @@ static inline void gpio_set_direction(const gpio_port_pin_t pp,
   gpio_stm32h7_set_direction(pp.u.stm32h7, dir);
 }
 
-// the GPIO implementation comes with a sequencer
-#include "gpio-seq.h"
-
 // used to compile in a missing GPIO definition
 #define GPIO_NONE (gpio_port_pin_t)  (gpio_port_pin_t) {}
 

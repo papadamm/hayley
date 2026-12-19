@@ -12,6 +12,7 @@
 
 #if defined(PIXHAWK_6C_STM32H743)
 #define LED_GPIO_PIN GPIO_STM32H7(GPIOD_PORT, 10)
+#define ENABLE_SEQUENCER
 #endif
 
 #if defined(PIXHAWK_6C_STM32F103)
@@ -51,6 +52,9 @@ void led_off_set_value(void)
   gpio_set_value(LED_GPIO_PIN, 0);
 }
 
+#ifdef ENABLE_SEQUENCER
+#include "gpio-seq.h"
+
 void led_on_seq(void)
 {
   gpio_seq_run(GPIO_SEQ_PINS( LED_GPIO_PIN ),
@@ -62,6 +66,7 @@ void led_off_seq(void)
   gpio_seq_run(GPIO_SEQ_PINS( LED_GPIO_PIN ),
 	       GPIO_SEQ_OPCODES( SEQ_CLEAR(0) ), 0, 0);
 }
+#endif
 
 static void silly_delay(uint32_t value)
 {
@@ -103,10 +108,12 @@ int main(void)
     silly_delay(0x100000);
     led_off_set_value();
     silly_delay(0x100000);
+#ifdef ENABLE_SEQUENCER
     led_on_seq();
     silly_delay(0x100000);
     led_off_seq();
     silly_delay(0x100000);
+#endif
   }
 
   return 0;
